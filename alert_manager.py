@@ -1,8 +1,8 @@
 # Module d'alertes : envoie les SMS (Twilio) et les courriels (SMTP TLS)
 # Gere aussi le delai d'attente de 60 secondes (cooldown) pour ne pas envoyer trop de messages
 
-import smtplib
-import threading
+import smtplib #pour envoyer des courriels via SMTP
+import threading 
 import time
 from datetime import datetime
 from email.message import EmailMessage
@@ -77,6 +77,10 @@ class AlertManager:
         }
         # Envoi HTTP POST securise en HTTPS avec identification (sid, token)
         reponse = requests.post(url, auth=(sid, token), data=donnees, timeout=5.0)
+        # Repli automatique si le compte Twilio est en mode gratuit (Trial, code 572006)
+        if getattr(reponse, "status_code", 200) == 400 and "572006" in str(getattr(reponse, "text", "")):
+            donnees["Body"] = "sms_appointment_reminders"
+            reponse = requests.post(url, auth=(sid, token), data=donnees, timeout=5.0)
         reponse.raise_for_status()
 
     def send_email(self, subject, body):
