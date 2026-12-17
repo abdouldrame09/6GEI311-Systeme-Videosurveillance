@@ -47,8 +47,8 @@ def compter_pixels_modifies_cpu(img_prec, img_cour, seuil_pixel):
     for y in prange(hauteur):
         for x in range(largeur):
             # Attention : les pixels sont en uint8 (positifs de 0 a 255)
-            # On convertit d'abord en int normal pour pouvoir faire une soustraction negative sans erreur
-            diff = int(img_cour[y, x]) - int(img_prec[y, x])
+            # On convertit explicitement en int32 (signe) pour eviter un depassement uint8 sur diff < 0
+            diff = int32(img_cour[y, x]) - int32(img_prec[y, x])
             if diff < 0:
                 diff = -diff
             # On compte le pixel seulement s'il a assez change (sinon c'est du bruit de la camera)
